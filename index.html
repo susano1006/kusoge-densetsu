@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="ボスがヒントを教えてくれる。1秒後に即死する。クリア率1.8%の鬼畜RPG。">
+
+  <!-- OGP -->
+  <meta property="og:title"       content="即死ラスボスRPG / Instant Death Boss RPG">
+  <meta property="og:description" content="ボスがヒントを教えてくれる。でも1秒後に即死する。">
+  <meta property="og:type"        content="website">
+
+  <title>即死ラスボスRPG / Instant Death Boss RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-container">
+
+    <!-- Mute button (always visible) -->
+    <button id="btn-mute" title="Mute/Unmute">🔊</button>
+
+    <!-- ===== TITLE SCREEN ===== -->
+    <div id="screen-title" class="screen">
+      <div class="title-content">
+        <div class="title-pixel-art" id="title-art"></div>
+        <h1 id="title-main" class="pixel-text title-glitch">即死ラスボスRPG</h1>
+        <p id="title-sub" class="pixel-text small">Instant Death Boss RPG</p>
+        <div class="lang-select">
+          <button class="btn-pixel lang-btn active" id="btn-lang-jp">日本語</button>
+          <button class="btn-pixel lang-btn"        id="btn-lang-en">English</button>
+        </div>
+        <button class="btn-pixel btn-start" id="btn-start">はじめる</button>
+        <div class="title-stats pixel-text small" id="title-stats"></div>
+        <p class="credit pixel-text">Made by @susanoo04</p>
+      </div>
+    </div>
+
+    <!-- ===== TUTORIAL SCREEN ===== -->
+    <div id="screen-tutorial" class="screen hidden">
+      <div class="tutorial-content">
+        <h2 id="tut-title" class="pixel-text tut-title-text"></h2>
+        <div id="tut-body" class="tut-body pixel-text"></div>
+        <button class="btn-pixel btn-ready" id="btn-ready"></button>
+      </div>
+    </div>
+
+    <!-- ===== BATTLE SCREEN ===== -->
+    <div id="screen-battle" class="screen hidden">
+
+      <!-- HUD -->
+      <div id="hud">
+        <div id="hud-left">
+          <span id="hud-turn"   class="pixel-text"></span>
+          <span id="hud-deaths" class="pixel-text"></span>
+        </div>
+        <div id="instant-death-bar-container">
+          <div id="instant-death-label" class="pixel-text">💀</div>
+          <div id="instant-death-bar-bg">
+            <div id="instant-death-bar"></div>
+          </div>
+          <div id="instant-death-timer" class="pixel-text"></div>
+        </div>
+      </div>
+
+      <!-- Battle Area -->
+      <div id="battle-area">
+
+        <!-- Boss -->
+        <div id="boss-side">
+          <div id="boss-name" class="pixel-text"></div>
+          <div id="boss-sprite-container">
+            <canvas id="boss-canvas" width="128" height="128"></canvas>
+            <div id="boss-flash"></div>
+          </div>
+          <div id="boss-hp-bar-container">
+            <div id="boss-hp-label" class="pixel-text">HP</div>
+            <div id="boss-hp-bar-bg">
+              <div id="boss-hp-bar"></div>
+            </div>
+            <div id="boss-hp-text" class="pixel-text"></div>
+          </div>
+        </div>
+
+        <!-- Message Box -->
+        <div id="message-box">
+          <div id="message-icon">💬</div>
+          <div id="message-text" class="pixel-text"></div>
+        </div>
+
+        <!-- Hero -->
+        <div id="hero-side">
+          <div id="hero-sprite-container">
+            <canvas id="hero-canvas" width="96" height="96"></canvas>
+          </div>
+          <div id="hero-info">
+            <div id="hero-name"    class="pixel-text"></div>
+            <div id="hero-hp-text" class="pixel-text"></div>
+          </div>
+        </div>
+
+      </div><!-- /battle-area -->
+
+      <!-- Battle Log -->
+      <div id="battle-log">
+        <div id="battle-log-text" class="pixel-text"></div>
+      </div>
+
+      <!-- Status Effects -->
+      <div id="status-effects" class="pixel-text"></div>
+
+      <!-- Action Buttons -->
+      <div id="action-area">
+        <div id="action-buttons">
+          <button class="btn-pixel btn-action" id="btn-attack"  data-key="1"></button>
+          <button class="btn-pixel btn-action" id="btn-guard"   data-key="2"></button>
+          <button class="btn-pixel btn-action" id="btn-heal"    data-key="3"></button>
+          <button class="btn-pixel btn-action" id="btn-special" data-key="4"></button>
+        </div>
+        <div id="special-hint" class="pixel-text"></div>
+      </div>
+
+    </div><!-- /screen-battle -->
+
+    <!-- Heal Target Modal -->
+    <div id="modal-heal-target" class="modal hidden">
+      <div class="modal-content">
+        <p id="heal-target-title" class="pixel-text"></p>
+        <div class="modal-buttons">
+          <button class="btn-pixel btn-modal-heal" id="btn-heal-self"></button>
+          <button class="btn-pixel btn-modal-heal" id="btn-heal-boss"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay (effects, flashback, noise, level-up, phase) -->
+    <div id="overlay-effect" class="hidden"></div>
+
+    <!-- ===== DEATH SCREEN ===== -->
+    <div id="screen-death" class="screen hidden">
+      <div class="death-content">
+        <div class="death-skull">💀</div>
+        <h2 id="death-title" class="pixel-text">YOU DIED</h2>
+        <p id="death-count" class="pixel-text"></p>
+        <p id="death-quote" class="pixel-text small"></p>
+        <button class="btn-pixel btn-retry"      id="btn-retry"></button>
+        <button class="btn-pixel btn-share-death" id="btn-share-death"></button>
+      </div>
+    </div>
+
+    <!-- ===== CLEAR SCREEN ===== -->
+    <div id="screen-clear" class="screen hidden">
+      <div class="clear-content">
+        <div class="clear-trophy">🏆</div>
+        <h2 id="clear-title"      class="pixel-text"></h2>
+        <p  id="clear-boss-line1" class="pixel-text small"></p>
+        <p  id="clear-boss-line2" class="pixel-text small clear-secret"></p>
+        <div id="clear-stats"     class="pixel-text"></div>
+        <button class="btn-pixel btn-share-clear" id="btn-share-clear"></button>
+        <p class="credit pixel-text">Made by @susanoo04</p>
+      </div>
+    </div>
+
+  </div><!-- /game-container -->
+
+  <script src="js/i18n.js"></script>
+  <script src="js/instant-death.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/bgm.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/boss.js"></script>
+  <script src="js/battle.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/game.js"></script>
+
+  <script>
+    // Show global clear rate on title screen after load
+    window.addEventListener('DOMContentLoaded', () => {
+      const s = new ShareManager();
+      const el = document.getElementById('title-stats');
+      if (el) el.textContent = 'Clear rate: ' + s.getClearRate() + '%';
+    });
+  </script>
+</body>
+</html>
